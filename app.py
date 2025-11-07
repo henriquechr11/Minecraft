@@ -19,7 +19,7 @@ class Voxel(Button):
 
 app = Ursina()
 player = FirstPersonController(camera_height=1.0, 
-    gravity=0.2)
+    gravity=1)
 Sky()
 
 
@@ -35,10 +35,22 @@ current_texture = textures[current_texture_index]
 
 boxes = []
 
-for i in range(10):
-  for j in range(10):
-    box = Voxel(position=(j, 0, i ), texture= current_texture)
-    boxes.append(box)
+def generate_island():
+    global boxes, current_texture
+    
+    for box in boxes:
+        destroy(box)
+    
+    boxes.clear()
+
+    for i in range(10):
+        for j in range(10):
+            box = Voxel(position=(j, 0, i ), texture=current_texture)
+            boxes.append(box)
+    
+    print("--- Ilha redefinida para 10x10. ---")
+
+generate_island()
 
 def input(key):
 
@@ -54,23 +66,23 @@ def input(key):
                 Voxel(position=new_position , texture=current_texture)
             
             if key == 'left mouse down':
+                if hit_info.entity in boxes:
+                    boxes.remove(hit_info.entity) 
                 destroy(hit_info.entity)
-
-
-
-    if key == 'k':
-        player.position = (0, 1, 0)
 
 
     if key == 't':
         current_texture_index = (current_texture_index + 1) % len(textures)
         current_texture = textures[current_texture_index]
-        print(f"Textura alterada para: {current_texture}")
+        print(f"Textura alterada para: {current_texture}")  
+
+    if key == 'r':
+        generate_island()
 
 
-
-
-
-
+def update():
+    if player.y < -50:
+        player.position = (0, 2, 0)
+        print("Jogador caiu e foi teletransportado para a posição inicial.")
 
 app.run()
